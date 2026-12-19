@@ -1,0 +1,98 @@
+# ---------- type: command ----------
+# Ejecuta "command" y comprueba que la salida contiene "expected"
+
+- id: "5.1.20"
+  title: "Ensure sshd PermitRootLogin is disabled"
+  section: "Access Control"
+  type: command
+  command: "sshd -T | grep permitrootlogin"
+  expected: "permitrootlogin no"
+  remediation: "Añadir 'PermitRootLogin no' en un .conf de /etc/ssh/sshd_config.d/"
+
+- id: "5.1.8"
+  title: "Ensure sshd DisableForwarding is enabled"
+  section: "Access Control"
+  type: command
+  command: "sshd -T | grep disableforwarding"
+  expected: "disableforwarding yes"
+  remediation: "Añadir 'DisableForwarding yes' en un .conf de /etc/ssh/sshd_config.d/"
+
+- id: "5.1.16"
+  title: "Ensure sshd MaxAuthTries is configured"
+  section: "Access Control"
+  type: command
+  command: "sshd -T | grep maxauthtries"
+  expected: "maxauthtries 4"
+  remediation: "Añadir 'MaxAuthTries 4' en un .conf de /etc/ssh/sshd_config.d/"
+
+- id: "4.1.2"
+  title: "Ensure ufw service is configured"
+  section: "Host Based Firewall"
+  type: command
+  command: "ufw status"
+  expected: "Status: active"
+  remediation: "systemctl unmask ufw.service && systemctl --now enable ufw.service && ufw enable"
+
+- id: "3.3.1.8"
+  title: "Ensure net.ipv4.conf.all.accept_redirects is configured"
+  section: "Network"
+  type: command
+  command: "sysctl net.ipv4.conf.all.accept_redirects"
+  expected: "net.ipv4.conf.all.accept_redirects = 0"
+  remediation: "Añadir 'net.ipv4.conf.all.accept_redirects = 0' en /etc/sysctl.d/60-hardscan.conf y ejecutar 'sysctl --system'"
+
+# ---------- type: file_permissions ----------
+# Comprueba permisos máximos, propietario y grupo de un archivo
+
+- id: "5.1.1"
+  title: "Ensure access to /etc/ssh/sshd_config is configured"
+  section: "Access Control"
+  type: file_permissions
+  path: "/etc/ssh/sshd_config"
+  max_mode: "0600"
+  owner: "root"
+  group: ["root"]
+  remediation: "chown root:root /etc/ssh/sshd_config && chmod 600 /etc/ssh/sshd_config"
+
+- id: "7.1.5"
+  title: "Ensure access to /etc/shadow is configured"
+  section: "System Maintenance"
+  type: file_permissions
+  path: "/etc/shadow"
+  max_mode: "0640"
+  owner: "root"
+  group: ["root", "shadow"]
+  remediation: "chown root:shadow /etc/shadow && chmod 640 /etc/shadow"
+
+# ---------- type: package ----------
+# Comprueba que todos los paquetes estén instalados
+
+- id: "6.2.1.1"
+  title: "Ensure auditd packages are installed"
+  section: "Logging and Auditing"
+  type: package
+  packages: ["auditd", "audispd-plugins"]
+  remediation: "apt install auditd audispd-plugins"
+
+# ---------- type: config_value ----------
+# Busca "key" en "path" y compara su valor con "value" usando "operator"
+
+- id: "5.4.1.1"
+  title: "Ensure password expiration is configured"
+  section: "Access Control"
+  type: config_value
+  path: "/etc/login.defs"
+  key: "PASS_MAX_DAYS"
+  operator: "<="
+  value: 365
+  remediation: "Poner 'PASS_MAX_DAYS 365' en /etc/login.defs y 'chage --maxdays 365 <usuario>'"
+
+- id: "5.4.3.3"
+  title: "Ensure default user umask is configured"
+  section: "Access Control"
+  type: config_value
+  path: "/etc/login.defs"
+  key: "UMASK"
+  operator: "=="
+  value: "027"
+  remediation: "Poner 'UMASK 027' en /etc/login.defs y 'umask 027' en un .sh de /etc/profile.d/"
