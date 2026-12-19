@@ -17,14 +17,6 @@
   expected: "disableforwarding yes"
   remediation: "Añadir 'DisableForwarding yes' en un .conf de /etc/ssh/sshd_config.d/"
 
-- id: "5.1.16"
-  title: "Ensure sshd MaxAuthTries is configured"
-  section: "Access Control"
-  type: command
-  command: "sshd -T | grep maxauthtries"
-  expected: "maxauthtries 4"
-  remediation: "Añadir 'MaxAuthTries 4' en un .conf de /etc/ssh/sshd_config.d/"
-
 - id: "4.1.2"
   title: "Ensure ufw service is configured"
   section: "Host Based Firewall"
@@ -40,6 +32,18 @@
   command: "sysctl net.ipv4.conf.all.accept_redirects"
   expected: "net.ipv4.conf.all.accept_redirects = 0"
   remediation: "Añadir 'net.ipv4.conf.all.accept_redirects = 0' en /etc/sysctl.d/60-hardscan.conf y ejecutar 'sysctl --system'"
+
+# ---------- type: command_value ----------
+# Ejecuta "command", toma el último valor de la salida y lo compara con "value" usando "operator"
+
+- id: "5.1.16"
+  title: "Ensure sshd MaxAuthTries is configured"
+  section: "Access Control"
+  type: command_value
+  command: "sshd -T | grep maxauthtries"
+  operator: "<="
+  value: 4
+  remediation: "Añadir 'MaxAuthTries 4' en un .conf de /etc/ssh/sshd_config.d/"
 
 # ---------- type: file_permissions ----------
 # Comprueba permisos máximos, propietario y grupo de un archivo
